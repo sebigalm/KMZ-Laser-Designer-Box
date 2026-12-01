@@ -1902,6 +1902,20 @@ function crossesItself(points) {
   return false;
 }
 
+function snapCutToStart() {
+  const [startX, startY] = drawPoints[0];
+  const screen = svg.getScreenCTM();
+  const tolerance = Math.min(12, 9 / Math.hypot(screen.a, screen.b));
+  // Remove small overshoots near the start. The closing segment ends at the original start.
+  let end = drawPoints.length;
+  while (end > 3) {
+    const [x, y] = drawPoints[end - 1];
+    if (Math.hypot(x - startX, y - startY) > tolerance) break;
+    end--;
+  }
+  drawPoints.length = end;
+}
+
 function drawEnd(event) {
   if (drawPointer !== event.pointerId) return;
   event.stopImmediatePropagation();
@@ -1910,10 +1924,7 @@ function drawEnd(event) {
   const cancelled = event.type !== 'pointerup';
   if (!cancelled) appendDrawPoint(event);
   drawGroup.remove();
-  if (closed && drawPoints.length > 2) {
-    const [x, y] = drawPoints.at(-1);
-    if (Math.hypot(x - drawPoints[0][0], y - drawPoints[0][1]) < 1.2) drawPoints.pop();
-  }
+  if (!cancelled && closed && drawPoints.length > 3) snapCutToStart();
   const signedArea = drawPoints.reduce((sum, [x, y], i) => {
     const next = drawPoints[(i + 1) % drawPoints.length];
     return sum + x * next[1] - y * next[0];
