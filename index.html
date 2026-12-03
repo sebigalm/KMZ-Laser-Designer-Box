@@ -1960,6 +1960,7 @@ const pointPerMm = 72 / 25.4;
 const pageWidth = 400.05;
 const pageHeight = 80.02;
 const drawingBox = { left: 0, top: 400, width: 1000, height: 200 };
+const practiceBox = { left: 0, top: 375, width: 600, height: 300 };
 const mmPerUnit = pageWidth / drawingBox.width;
 const strokeWidth = 0.5;
 const cutColor = '#ff0000';
@@ -2041,7 +2042,7 @@ function setWorkspace(practice) {
   byId('sides').hidden = practice;
   svg.setAttribute('viewBox', practice ? '0 375 600 300' : '0 375 1000 240');
   svg.setAttribute('aria-label', practice ? 'Freies Übungsfeld' : 'Box mit vier Wänden und Boden');
-  for (const id of ['save', 'savePdf', 'openSubmission']) byId(id).disabled = practice;
+  for (const id of ['save', 'savePdf']) byId(id).disabled = practice;
   byId('practiceMode').setAttribute('aria-pressed', String(practice));
   byId('boxMode').setAttribute('aria-pressed', String(!practice));
   byId('undo').disabled = !history.length;
@@ -2072,7 +2073,7 @@ byId('addTable').addEventListener('click', () => {
   const group = element('g', {class:'art', 'data-side':0, 'data-x':300, 'data-y':525,
     'data-scale':48, 'data-angle':0});
   group.append(element('rect', {x, y, width, height, fill:'transparent', stroke:'none', 'data-hit':''}),
-    element('path', {d:lines.join(' '), stroke:'#174f7e', 'stroke-width':1.5}));
+    element('path', {d:lines.join(' '), stroke:'#174f7e', 'stroke-width':1.5, 'data-marking':''}));
   snapshot();
   layer.appendChild(group);
   position(group);
@@ -2094,8 +2095,7 @@ function artworkPath(shape) {
 }
 
 function exportContours() {
-  if (practicing) throw Error('Wechsle zum Teelichthalter, um die Box zu exportieren.');
-  const template = Array.from(original.children, shape => ({
+  const template = practicing ? [] : Array.from(original.children, shape => ({
     d: shape.getAttribute('d'),
     color: cutColor
   }));
@@ -2126,6 +2126,7 @@ function exportContours() {
 
 function checkExportBounds(artwork) {
   if (!artwork.length) return;
+  const bounds = practicing ? practiceBox : drawingBox;
   const probe = element('g', {visibility: 'hidden', 'pointer-events': 'none'});
   artwork.forEach(({d, matrix}) => {
     const path = normalizePath(d).matrix(matrix);
@@ -2134,9 +2135,9 @@ function checkExportBounds(artwork) {
   svg.appendChild(probe);
   try {
     const {x, y, width, height} = probe.getBBox();
-    if (x < drawingBox.left || y < drawingBox.top ||
-        x + width > drawingBox.left + drawingBox.width ||
-        y + height > drawingBox.top + drawingBox.height) {
+    if (x < bounds.left || y < bounds.top ||
+        x + width > bounds.left + bounds.width ||
+        y + height > bounds.top + bounds.height) {
       throw Error('Ein Motiv ragt über den Seitenrand. Bitte verschieben oder verkleinern.');
     }
   } finally {
@@ -2183,11 +2184,14 @@ function pdfPath(d) {
 }
 
 function vectorPdf(contours) {
-  const width = pdfNumber(pageWidth * pointPerMm);
-  const height = pdfNumber(pageHeight * pointPerMm);
+  const bounds = practicing ? practiceBox : drawingBox;
+  const widthMm = practicing ? bounds.width * mmPerUnit : pageWidth;
+  const heightMm = practicing ? bounds.height * mmPerUnit : pageHeight;
+  const width = pdfNumber(widthMm * pointPerMm);
+  const height = pdfNumber(heightMm * pointPerMm);
   const scale = mmPerUnit * pointPerMm;
-  const yOrigin = pageHeight * pointPerMm + drawingBox.top * scale;
-  const transform = [scale, 0, 0, -scale, -drawingBox.left * scale, yOrigin].map(pdfNumber).join(' ');
+  const yOrigin = heightMm * pointPerMm + bounds.top * scale;
+  const transform = [scale, 0, 0, -scale, -bounds.left * scale, yOrigin].map(pdfNumber).join(' ');
   const commands = ['q', transform + ' cm', pdfNumber(strokeWidth) + ' w', '1 J', '1 j'];
   for (const {d, color, matrix} of contours) {
     commands.push('q');
@@ -2234,7 +2238,8 @@ function makeExport(format, name) {
   const now = new Date();
   const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map(part => String(part).padStart(2, '0')).join('-');
-  return new File([blob], name + ' Box ' + date + '.' + format, {type: blob.type});
+  const subject = practicing ? ' Freie Zeichnung ' : ' Box ';
+  return new File([blob], name + subject + date + '.' + format, {type: blob.type});
 }
 
 function downloadExport(file) {
@@ -2265,6 +2270,7 @@ byId('savePdf').addEventListener('click', () => saveDesign('pdf'));
 const submission = byId('submission');
 byId('openSubmission').addEventListener('click', () => {
   if (!readExportName()) return;
+  byId('submissionTitle').textContent = practicing ? 'Freie Zeichnung abgeben' : 'Teelichthalter abgeben';
   byId('submissionError').textContent = '';
   submission.showModal();
 });
