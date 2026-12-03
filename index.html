@@ -111,10 +111,13 @@ select, #txt { min-height: 42px; border: 1px solid var(--border); border-radius:
 .draw-types label { display: flex; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--border); border-radius: 9px; cursor: pointer; }
 .draw-types label:has(:checked) { border-color: #bbaff4; background: var(--accent-soft); }
 .draw-types small { display: block; color: var(--muted); font-weight: 400; }
+.draw-types [hidden] { display: none; }
 
 
 
 .art { pointer-events: bounding-box; fill: none; stroke: #b12442; stroke-width: 2.5; cursor: move; }
+.art[data-motif][data-operation="mark"] { stroke: #174f7e; }
+.art[data-motif][data-freehand][data-operation="mark"] > path { stroke: #174f7e; }
 .art.selected { stroke: #087cf4; }
 .art text { pointer-events: bounding-box; }
 .drawing-on #work { cursor: crosshair; }
@@ -258,6 +261,8 @@ button.delete-selection:hover:not(:disabled) { background: #ffe0e6; border-color
         <h2>Motive</h2>
         <div class="shape-grid"><button data-shape="heart"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6Z"/></svg><span>Herz</span></button><button data-shape="star"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg><span>Stern</span></button><button data-shape="circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg><span>Kreis</span></button><button data-shape="triangle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 16H3z"/></svg><span>Dreieck</span></button><button data-shape="square"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/></svg><span>Quadrat</span></button><button data-shape="rectangle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/></svg><span>Rechteck</span></button><button data-shape="diamond"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 10-10 10L2 12Z"/></svg><span>Raute</span></button></div>
         <details class="category"><summary>Weitere Motive</summary><div id="motifLibrary"></div></details>
+        <label for="importLogo">Bild oder Logo einfügen</label>
+        <input id="importLogo" type="file" accept=".svg,.png,.jpg,.jpeg,.webp">
       </section>
       <section id="textOptions" class="tool-col" hidden>
         <h2>Text</h2>
@@ -266,6 +271,7 @@ button.delete-selection:hover:not(:disabled) { background: #ffe0e6; border-color
         <label for="textOperation">Bearbeitung</label><select id="textOperation"><option value="mark">Markierung (Liniengravur)</option><option value="cut">Ausschnitt (Schnitt)</option></select>
         <label for="textWeight">Stil</label><select id="textWeight"><option value="normal">Normal</option><option value="bold">Fett (Vorschau)</option></select>
         <label class="check-row"><input id="textItalic" type="checkbox"> Kursiv</label>
+        <label for="textCurve">Textbogen</label><select id="textCurve"><option value="0">Gerade</option><option value="1">Nach oben</option><option value="-1">Nach unten</option></select>
         <button id="addText" class="primary">Text hinzufügen</button>
         <button id="updateText" class="primary" hidden>Text übernehmen</button>
         <button id="newText" hidden>Neuer Text</button>
@@ -273,6 +279,10 @@ button.delete-selection:hover:not(:disabled) { background: #ffe0e6; border-color
       </section>
       <section id="editOptions" class="tool-col" hidden>
         <h2>Auswahl bearbeiten</h2>
+        <div id="motifOperationRow" hidden>
+          <label for="motifOperation">Form oder Motiv bearbeiten</label>
+          <select id="motifOperation"><option value="cut">Schnitt (mit vorgesehenen Gravurdetails)</option><option value="mark">Liniengravur</option></select>
+        </div>
         <p class="hint">Grüne Linien zeigen beim Ziehen die Mitte der Fläche.</p>
         <label for="size">Motivgröße</label><input id="size" type="range" min="1" max="110" step="any" value="48">
         <label for="angle">Drehwinkel <span id="angleValue">0°</span></label><input id="angle" type="range" min="0" max="360" step="1" value="0">
@@ -290,6 +300,7 @@ button.delete-selection:hover:not(:disabled) { background: #ffe0e6; border-color
           <label><input type="radio" name="drawType" id="closedDraw" checked><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 13 4l7 7-5 9-11-4Z"/></svg><span><strong>Ausschnitt</strong><small>Schließt beim Loslassen (Schnitt)</small></span></label>
           <label><input type="radio" name="drawType"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c5 0 3-10 8-10s3 10 10 10"/></svg><span><strong>Markierung</strong><small>Bleibt offen (Liniengravur)</small></span></label>
           <label><input type="radio" name="drawType" id="straightDraw"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 16-16"/></svg><span><strong>Strich</strong><small>Gerade Linie (Liniengravur)</small></span></label>
+          <label id="rectangleDrawOption" hidden><input type="radio" name="drawType" id="rectangleDraw"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/></svg><span><strong>Rechteck ziehen</strong><small>Zwei gegenüberliegende Ecken ziehen (Schnitt)</small></span></label>
         </fieldset>
         <button id="finishDraw">Zeichenmodus beenden</button>
       </section>
@@ -1410,6 +1421,8 @@ function select(g) {
     choose(Number(g.dataset.side));
   }
   const text = g?.hasAttribute('data-text');
+  byId('motifOperationRow').hidden = !g?.hasAttribute('data-motif');
+  if (g?.hasAttribute('data-motif')) byId('motifOperation').value = g.dataset.operation || 'cut';
   byId('addText').hidden = Boolean(text);
   byId('updateText').hidden = !text;
   byId('newText').hidden = !text;
@@ -1419,6 +1432,7 @@ function select(g) {
     byId('textOperation').value = g.dataset.operation || 'mark';
     byId('textWeight').value = g.dataset.weight;
     byId('textItalic').checked = g.dataset.italic === 'true';
+    byId('textCurve').value = g.dataset.curve || '0';
   }
   showSelection();
 }
@@ -1506,7 +1520,7 @@ function readText() {
   const text = byId('txt').value.trim();
   if (!text) throw Error('Bitte gib einen Text ein.');
   return {text, font: byId('font').value, operation: byId('textOperation').value,
-    weight: byId('textWeight').value, italic: String(byId('textItalic').checked)};
+    weight: byId('textWeight').value, italic: String(byId('textItalic').checked), curve: byId('textCurve').value};
 }
 
 function createTextShape(settings) {
@@ -1514,6 +1528,7 @@ function createTextShape(settings) {
   const scale = 40 / font.units;
   let advance = 0;
   let previousRight = -Infinity;
+  const glyphPositions = [];
   const cut = settings.operation === 'cut';
   const group = element('g', {stroke: cut ? '#b12442' : '#183d67',
     'stroke-width': cut ? 0 : settings.weight === 'bold' ? 75 : 28,
@@ -1530,8 +1545,20 @@ function createTextShape(settings) {
       const path = element('path', {d: cut ? glyph[2] : glyph[0], transform: 'translate(' + advance + ' 0)'});
       if (cut && glyph[3]) path.dataset.bridge = font.units * .08;
       group.appendChild(path);
+      glyphPositions.push({path, start:advance, width:glyph[1]});
     }
     advance += glyph[1];
+  }
+  const curve = Number(settings.curve || 0);
+  if (curve && glyphPositions.length > 1) {
+    // Keep a shallow arc at small widths so neighbouring cut glyphs stay apart.
+    const radius = Math.max(advance * 1.7, font.units * 8);
+    for (const {path, start, width} of glyphPositions) {
+      const angle = (start + width / 2 - advance / 2) / radius;
+      const x = advance / 2 + radius * Math.sin(angle);
+      const y = curve * radius * (Math.cos(angle) - 1);
+      path.setAttribute('transform', `translate(${x} ${y}) rotate(${-curve * angle * 180 / Math.PI}) translate(${-width / 2} 0)`);
+    }
   }
   group.setAttribute('transform', 'translate(' + (-advance * scale / 2) + ' 12.8) scale(' + scale + ' ' + (-scale) + ')' +
     (settings.italic === 'true' ? ' skewX(-12)' : ''));
@@ -1563,6 +1590,7 @@ function add(kind) {
         shape.append(outline, element('path', {d:details, stroke:'#174f7e', 'stroke-width':1.5, 'data-marking':''}));
       }
     }
+    if (kind !== 'text') g.dataset.motif = '';
     const hit = element('rect', {x:-30,y:-32,width:60,height:64,fill:'transparent',stroke:'none','data-hit':''});
     g.append(hit, shape);
     snapshot();
@@ -1591,6 +1619,55 @@ function updateText() {
   }
 }
 
+byId('importLogo').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const startLayer = layer;
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    if (layer !== startLayer) return;
+    const ratio = 144 / Math.max(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const lines = [];
+    for (let y = 0; y < canvas.height; y++) {
+      let start = -1;
+      for (let x = 0; x <= canvas.width; x++) {
+        const i = (y * canvas.width + x) * 4;
+        const dark = x < canvas.width && pixels[i] * .2126 + pixels[i + 1] * .7152 + pixels[i + 2] * .0722 < 180;
+        if (dark && start < 0) start = x;
+        if (!dark && start >= 0) {
+          lines.push(`M${start - canvas.width / 2} ${y + .5 - canvas.height / 2} h${x - start}`);
+          start = -1;
+        }
+      }
+    }
+    if (!lines.length) throw Error('Das Bild hat keine ausreichend dunklen Bereiche für die Gravur.');
+    const group = element('g', {class:'art', 'data-side':side, 'data-x':zones[side].x + zones[side].w / 2,
+      'data-y':practicing ? 525 : artworkY, 'data-scale':20, 'data-angle':0});
+    group.appendChild(element('path', {d:lines.join(' '), stroke:'#174f7e', 'stroke-width':1, 'data-marking':''}));
+    snapshot();
+    layer.appendChild(group);
+    keepOnFace(group);
+    select(group);
+    status('Bild als Schwarz-Weiß-Gravur eingefügt.');
+  } catch (error) {
+    status(error.message || 'Das Bild konnte nicht geöffnet werden.');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+});
+
 for (const [index, label] of areaLabels.entries()) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -1610,6 +1687,11 @@ byId('newText').addEventListener('click', () => {
   select(null);
   byId('txt').value = '';
   byId('txt').focus();
+});
+byId('motifOperation').addEventListener('change', event => {
+  if (!selected?.hasAttribute('data-motif')) return;
+  snapshot();
+  selected.dataset.operation = event.target.value;
 });
 byId('size').addEventListener('pointerdown', () => { if (selected) snapshot(); });
 byId('size').addEventListener('input', event => {
@@ -1689,6 +1771,13 @@ function drawableArea(index) {
 }
 
 function keepOnFace(group) {
+  const narrowest = Math.min(...Array.from(group.querySelectorAll('[data-bridge]'), shape => {
+    const font = FONT_PATHS[group.dataset.font];
+    return Number(shape.dataset.bridge) * 40 / font.units * mmPerUnit;
+  }));
+  if (Number.isFinite(narrowest)) {
+    group.dataset.scale = Math.max(Number(group.dataset.scale), 48.01 / narrowest);
+  }
   position(group);
   const area = drawableArea(Number(group.dataset.side));
   let extents = artworkExtents(group);
@@ -1733,9 +1822,10 @@ function limit(group, x, y) {
 }
 
 svg.addEventListener('pointerdown', event => {
+  if (event.isPrimary) resetPointers();
   const p = point(event);
-  pointers.set(event.pointerId, p);
   svg.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId, p);
   if (pointers.size === 2 && drag) {
     const [a, b] = pointers.values();
     guides.replaceChildren();
@@ -1748,7 +1838,11 @@ svg.addEventListener('pointerdown', event => {
     return;
   }
   if (pointers.size !== 1) return;
-  const target = event.target.closest('.art');
+  const target = event.target.closest('.art') || Array.from(layer.children).reverse().find(group => {
+    const bounds = artworkExtents(group);
+    return p.x >= bounds.left - 3 && p.x <= bounds.right + 3 &&
+      p.y >= bounds.top - 3 && p.y <= bounds.bottom + 3;
+  });
   if (!target) {
     select(null);
     const index = zones.findIndex(zone => p.x >= zone.x && p.x <= zone.x + zone.w);
@@ -1785,13 +1879,21 @@ svg.addEventListener('pointermove', event => {
 });
 
 function endPointer(event) {
+  if (!pointers.has(event.pointerId)) return;
   guides.replaceChildren();
   pointers.delete(event.pointerId);
   if (drag?.resize) showSelection();
   drag = null;
   if (pointers.size < 2) gesture = null;
 }
-svg.addEventListener('pointerup',endPointer);svg.addEventListener('pointercancel',endPointer);
+function resetPointers() {
+  pointers.clear();
+  drag = null;
+  gesture = null;
+  guides.replaceChildren();
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(type, endPointer);
+window.addEventListener('blur', resetPointers);
 // Ansicht vergrößern, Original-SVG-Koordinaten bleiben gleich.
 const zoomInput=byId('zoom');function updateZoom(){const pct=Number(zoomInput.value);svg.style.width=pct+'%';byId('zoomLabel').textContent=pct+' %'}
 zoomInput.addEventListener('input',updateZoom);byId('zoomIn').onclick=()=>{zoomInput.value=Math.min(350,Number(zoomInput.value)+25);updateZoom()};byId('zoomOut').onclick=()=>{zoomInput.value=Math.max(100,Number(zoomInput.value)-25);updateZoom()};byId('zoomReset').onclick=()=>{zoomInput.value=100;updateZoom()};
@@ -1800,6 +1902,7 @@ let drawPointer = null;
 let drawPoints = [];
 let drawGroup = null;
 let straightStroke = false;
+let rectangleStroke = false;
 const drawBtn = byId('drawMode');
 
 function toggleDraw(force) {
@@ -1833,7 +1936,10 @@ function drawStart(event) {
   if (!drawing) return;
   event.stopImmediatePropagation();
   event.preventDefault();
-  if (drawPointer !== null) return;
+  if (drawPointer !== null) {
+    if (!event.isPrimary) return;
+    clearDraw();
+  }
   const p = point(event);
   const index = zones.findIndex((_, candidate) => {
     const area = drawableArea(candidate);
@@ -1843,8 +1949,10 @@ function drawStart(event) {
     status('Bitte innerhalb einer Fläche zeichnen.');
     return;
   }
+  svg.setPointerCapture(event.pointerId);
   drawPointer = event.pointerId;
   straightStroke = byId('straightDraw').checked;
+  rectangleStroke = practicing && byId('rectangleDraw').checked;
   choose(index);
   select(null);
   const zone = zones[index];
@@ -1855,7 +1963,6 @@ function drawStart(event) {
   layer.appendChild(drawGroup);
   position(drawGroup);
   appendDrawPoint(event);
-  svg.setPointerCapture(event.pointerId);
 }
 
 function appendDrawPoint(event) {
@@ -1863,7 +1970,7 @@ function appendDrawPoint(event) {
   const area = drawableArea(Number(drawGroup.dataset.side));
   const x = Math.max(area.left, Math.min(area.right, p.x)) - Number(drawGroup.dataset.x);
   const y = Math.max(area.top, Math.min(area.bottom, p.y)) - Number(drawGroup.dataset.y);
-  if (straightStroke && drawPoints.length) {
+  if ((straightStroke || rectangleStroke) && drawPoints.length) {
     drawPoints[1] = [x, y];
     return;
   }
@@ -1872,6 +1979,10 @@ function appendDrawPoint(event) {
 }
 
 function drawPath(closed) {
+  if (rectangleStroke && drawPoints.length === 2) {
+    const [[x1, y1], [x2, y2]] = drawPoints;
+    return `M${x1} ${y1} H${x2} V${y2} H${x1} Z`;
+  }
   return 'M' + drawPoints.map(p => p.map(n => n.toFixed(3)).join(' ')).join(' L') + (closed ? ' Z' : '');
 }
 
@@ -1907,7 +2018,8 @@ function crossesItself(points) {
 function snapCutToStart() {
   const [startX, startY] = drawPoints[0];
   const screen = svg.getScreenCTM();
-  const tolerance = Math.min(12, 9 / Math.hypot(screen.a, screen.b));
+  const span = Math.max(...drawPoints.map(([x, y]) => Math.hypot(x - startX, y - startY)));
+  const tolerance = Math.min(span / 4, 24, 16 / Math.hypot(screen.a, screen.b));
   // Remove small overshoots near the start. The closing segment ends at the original start.
   let end = drawPoints.length;
   while (end > 3) {
@@ -1922,7 +2034,7 @@ function drawEnd(event) {
   if (drawPointer !== event.pointerId) return;
   event.stopImmediatePropagation();
   event.preventDefault();
-  const closed = !straightStroke && byId('closedDraw').checked;
+  const closed = rectangleStroke || (!straightStroke && byId('closedDraw').checked);
   const cancelled = event.type !== 'pointerup';
   if (!cancelled) appendDrawPoint(event);
   drawGroup.remove();
@@ -1931,24 +2043,34 @@ function drawEnd(event) {
     const next = drawPoints[(i + 1) % drawPoints.length];
     return sum + x * next[1] - y * next[0];
   }, 0);
+  const [start, end] = drawPoints;
+  const rectangleTooSmall = rectangleStroke && (!end ||
+    Math.min(Math.abs(end[0] - start[0]), Math.abs(end[1] - start[1])) < 2);
   if (cancelled) {
     status('Zeichnung abgebrochen.');
-  } else if (drawPoints.length < 2 || (straightStroke && Math.hypot(drawPoints[0][0] - drawPoints[1][0], drawPoints[0][1] - drawPoints[1][1]) < 1.2) || (closed && (drawPoints.length < 3 || Math.abs(signedArea) < 1))) {
+  } else if (rectangleTooSmall || drawPoints.length < 2 || (straightStroke && Math.hypot(start[0] - end[0], start[1] - end[1]) < 1.2) || (closed && !rectangleStroke && (drawPoints.length < 3 || Math.abs(signedArea) < 1))) {
     status(closed ? 'Für einen Ausschnitt bitte eine Kontur mit Fläche zeichnen.' : 'Bitte eine längere Linie zeichnen.');
-  } else if (closed && crossesItself(drawPoints)) {
+  } else if (closed && !rectangleStroke && crossesItself(drawPoints)) {
     status('Für einen Ausschnitt bitte eine Kontur ohne Kreuzungen zeichnen.');
   } else {
     snapshot();
     drawGroup.dataset.closed = closed ? '1' : '0';
+    if (rectangleStroke) drawGroup.dataset.motif = '';
     const path = drawGroup.firstElementChild;
     path.setAttribute('d', drawPath(closed));
     path.setAttribute('stroke', closed ? '#d21e28' : '#174f7e');
     layer.appendChild(drawGroup);
     select(drawGroup);
+    drawGroup = null;
     status(closed ? 'Geschlossener Ausschnitt erstellt.' : 'Offene Linie zur Markierung erstellt.');
   }
-  drawPointer = null;
+  clearDraw();
+}
+
+function clearDraw() {
+  drawGroup?.remove();
   drawGroup = null;
+  drawPointer = null;
   drawPoints = [];
 }
 
@@ -1957,6 +2079,7 @@ svg.addEventListener('pointermove', drawMove, true);
 svg.addEventListener('pointerup', drawEnd, true);
 svg.addEventListener('pointercancel', drawEnd, true);
 svg.addEventListener('lostpointercapture', drawEnd, true);
+window.addEventListener('blur', clearDraw);
 
 const pointPerMm = 72 / 25.4;
 const pageWidth = 400.05;
@@ -2040,6 +2163,8 @@ function setWorkspace(practice) {
   practiceSurface.style.display = practice ? 'inline' : 'none';
   const tableTool = byId('tableTool');
   tableTool.hidden = !practice;
+  byId('rectangleDrawOption').hidden = !practice;
+  if (!practice && byId('rectangleDraw').checked) byId('closedDraw').checked = true;
   if (!practice && tableTool.getAttribute('aria-pressed') === 'true') showTool(byId('editTool'));
   byId('sides').hidden = practice;
   svg.setAttribute('viewBox', practice ? '0 375 600 300' : '0 375 1000 240');
@@ -2104,7 +2229,8 @@ function exportContours() {
   const sceneMatrix = svg.getCTM().inverse();
   const artwork = [];
   for (const group of layer.children) {
-    const marking = (group.hasAttribute('data-text') && group.dataset.operation !== 'cut') ||
+    const marking = group.dataset.operation === 'mark' ||
+      (group.hasAttribute('data-text') && group.dataset.operation !== 'cut') ||
       (group.hasAttribute('data-freehand') && group.dataset.closed !== '1');
     for (const shape of group.querySelectorAll('path, rect, circle')) {
       if (shape.hasAttribute('data-hit') || shape.closest('[data-selection-ui]')) continue;
@@ -2113,7 +2239,7 @@ function exportContours() {
         const perpendicularScale = Math.abs(transform.a * transform.d - transform.b * transform.c) /
           Math.hypot(transform.a, transform.b);
         const bridgeMm = Number(shape.dataset.bridge) * perpendicularScale * mmPerUnit;
-        if (bridgeMm < 1) throw Error('Ein Textsteg ist schmaler als 1 mm. Bitte den Text vergrößern.');
+        if (bridgeMm < 1) throw Error(`Beim Text „${group.dataset.text}“ ist ein Schnittsteg unter 1 mm. Kürze den Text, damit er größer auf die Fläche passt, oder wähle für diesen Text Liniengravur.`);
       }
       artwork.push({
         d: artworkPath(shape),
