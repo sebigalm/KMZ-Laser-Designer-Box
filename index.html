@@ -256,7 +256,7 @@ button.delete-selection:hover:not(:disabled) { background: #ffe0e6; border-color
     <aside class="inspector" aria-label="Werkzeugoptionen">
       <section id="shapeOptions" class="tool-col">
         <h2>Motive</h2>
-        <div class="shape-grid"><button data-shape="heart"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6Z"/></svg><span>Herz</span></button><button data-shape="star"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg><span>Stern</span></button><button data-shape="circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg><span>Kreis</span></button><button data-shape="triangle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 16H3z"/></svg><span>Dreieck</span></button><button data-shape="square"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/></svg><span>Quadrat</span></button><button data-shape="diamond"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 10-10 10L2 12Z"/></svg><span>Raute</span></button></div>
+        <div class="shape-grid"><button data-shape="heart"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6Z"/></svg><span>Herz</span></button><button data-shape="star"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg><span>Stern</span></button><button data-shape="circle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg><span>Kreis</span></button><button data-shape="triangle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 16H3z"/></svg><span>Dreieck</span></button><button data-shape="square"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/></svg><span>Quadrat</span></button><button data-shape="rectangle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/></svg><span>Rechteck</span></button><button data-shape="diamond"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 10-10 10L2 12Z"/></svg><span>Raute</span></button></div>
         <details class="category"><summary>Weitere Motive</summary><div id="motifLibrary"></div></details>
       </section>
       <section id="textOptions" class="tool-col" hidden>
@@ -1552,6 +1552,8 @@ function add(kind) {
       shape = element('circle', {r:24});
     } else if (kind === 'square') {
       shape = element('rect', {x:-24, y:-24, width:48, height:48});
+    } else if (kind === 'rectangle') {
+      shape = element('rect', {x:-30, y:-18, width:60, height:36});
     } else {
       const outline = element('path', {d: shapes[kind]});
       const details = kind.startsWith('extra:') && motifDetails[kind.slice(6)];
